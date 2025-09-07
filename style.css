@@ -1,0 +1,271 @@
+/* Reset & base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #f0f4ff, #d9e4ff);
+  margin: 0;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  min-height: 90vh;
+  color: #1f2937; /* Dark slate */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale
+
+}
+/* General body styling */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: rgb(255, 255, 255); /* black background */
+  color: white; /* make text readable */
+  position: relative;
+  overflow-x: hidden;
+}
+
+
+
+
+.container {
+  width: 100%;
+  max-width: 540px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 40px 50px;
+  box-shadow:
+    0 2px 8px rgba(31, 41, 55, 0.07),
+    0 10px 20px rgba(31, 41, 55, 0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+.container:hover {
+  box-shadow:
+    0 8px 24px rgba(31, 41, 55, 0.12),
+    0 20px 40px rgba(31, 41, 55, 0.15);
+}
+
+h1 {
+  font-size: 2.75rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 2.5rem;
+  color: #6c6d6e; /* Tailwind Blue 500 */
+  letter-spacing: -0.03em;
+  user-select:auto;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #111827;
+  background: #f9fafb;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+input[type="text"]::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+input[type="text"]:focus {
+  border-color: #3b82f6;
+  background: #ffffff;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+  outline: none;
+}
+
+button {
+  width: 100%;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.25rem;
+  padding: 16px 0;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(59, 130, 246, 0.5);
+  transition:
+    background 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.2s ease;
+  user-select: none;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #1e40af, #2563eb);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.6);
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.5);
+}
+
+.progress-list {
+  margin-top: 36px;
+}
+
+.progress-card {
+  background: #fefefe;
+  border-radius: 18px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow:
+    0 1px 6px rgba(31, 41, 55, 0.08),
+    0 3px 12px rgba(31, 41, 55, 0.06);
+  transition: box-shadow 0.3s ease;
+}
+
+.progress-card:hover {
+  box-shadow:
+    0 4px 14px rgba(31, 41, 55, 0.12),
+    0 10px 28px rgba(31, 41, 55, 0.1);
+}
+
+.progress-card p {
+  margin: 6px 0;
+  font-size: 1.05rem;
+  color: #374151;
+}
+
+.progress-card p.date {
+  font-size: 0.9rem;
+  color: #6b7280;
+  font-style: italic;
+  user-select: none;
+}
+
+.no-progress {
+  text-align: center;
+  color: #94a3b8;
+  font-style: italic;
+  margin-top: 50px;
+  font-size: 1.15rem;
+  user-select: none;
+}
+
+/* Responsive tweaks */
+@media (max-width: 600px) {
+  .container {
+    padding: 30px 20px;
+    border-radius: 14px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  input[type="text"] {
+    font-size: 1rem;
+    padding: 12px 15px;
+  }
+
+  button {
+    font-size: 1.1rem;
+    padding: 14px 0;
+    border-radius: 14px;
+  }
+
+  .progress-card {
+    padding: 18px 20px;
+    border-radius: 14px;
+  }
+}
+/* styles.css */
+.confirmation-message {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: #38a169; /* Green */
+  color: white;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none; /* So it doesn't block clicks */
+  user-select: none;
+}
+
+.confirmation-message.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Glowing background effect on container */
+.container.glow {
+  animation: glowPulse 3s ease forwards;
+  box-shadow:
+    0 0 15px 5px rgba(59, 130, 246, 0.7),
+    0 0 30px 10px rgba(59, 130, 246, 0.5),
+    0 0 40px 15px rgba(59, 130, 246, 0.3);
+  transition: box-shadow 0.3s ease;
+}
+
+@keyframes glowPulse {
+  0% {
+    box-shadow:
+      0 0 15px 5px rgba(59, 130, 246, 0.7),
+      0 0 30px 10px rgba(59, 130, 246, 0.5),
+      0 0 40px 15px rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    box-shadow:
+      0 0 25px 8px rgba(59, 130, 246, 0.9),
+      0 0 40px 15px rgba(59, 130, 246, 0.7),
+      0 0 60px 25px rgba(59, 130, 246, 0.4);
+  }
+  100% {
+    box-shadow:
+      0 0 15px 5px rgba(59, 130, 246, 0.7),
+      0 0 30px 10px rgba(59, 130, 246, 0.5),
+      0 0 40px 15px rgba(59, 130, 246, 0.3);
+  }
+}
+.progress-card.red {
+  background-color: #fee2e2; /* light red */
+  border: 2px solid #ef4444; /* red-500 */
+  color: #b91c1c; /* dark red */
+}
+
+.progress-card.green {
+  background-color: #d1fae5; /* light green */
+  border: 2px solid #22c55e; /* green-500 */
+  color: #166534; /* dark green */
+}
+.tabs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.tabs button {
+  padding: 10px 20px;
+  border: none;
+  background: #3b82f6;
+  color: white;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.tabs button:hover {
+  background: #2563eb;
+}

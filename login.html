@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fitness Tracker with Meals & Scanner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="tabs">
+    <button onclick="showWorkout()">🏋️ Workouts</button>
+    <button onclick="showMeals()">🍽️ Meals</button>
+  </div>
+
+  <div id="workoutSection" class="container">
+    <h1>GetFit with Leone</h1>
+
+    <select id="pplSelect">
+      <option value="" disabled selected>Select PPL Category</option>
+      <option value="Push">Push</option>
+      <option value="Pull">Pull</option>
+      <option value="Legs">Legs</option>
+    </select>
+
+    <select id="exerciseSelect">
+      <option value="" disabled selected>Select Exercise</option>
+    </select>
+
+    <input type="text" id="durationInput" placeholder="Duration (e.g., 30 mins)" />
+    <button id="addBtn">Add Exercise</button>
+
+    <div id="progressList" class="progress-list"></div>
+    <div id="weeklyMedal"></div>
+  </div>
+
+  <div id="mealSection" class="container" style="display: none;">
+    <h2>Meal Planner</h2>
+
+    <select id="mealType">
+      <option value="Breakfast">Breakfast</option>
+      <option value="Lunch">Lunch</option>
+      <option value="Dinner">Dinner</option>
+      <option value="Snack">Snack</option>
+    </select>
+
+    <input type="text" id="foodName" placeholder="Food Name">
+    <input type="number" id="calories" placeholder="Calories">
+    <input type="number" id="protein" placeholder="Protein (g)">
+    <input type="number" id="carbs" placeholder="Carbs (g)">
+    <input type="number" id="fats" placeholder="Fats (g)">
+    <button onclick="addMeal()">Add Meal</button>
+    <button onclick="scanFood()">📷 Scan Food</button>
+
+    <div id="mealLog" class="progress-list"></div>
+    <div id="macroSummary"></div>
+  </div>
+
+  <script>
+    const exercisesByCategory = {
+      Push: ['Push-ups', 'Overhead Press', 'Bench Press', 'Dips', 'Incline Dumbbell Press'],
+      Pull: ['Pull-ups', 'Seated Row', 'Bicep Curl', 'Lat Pulldown', 'Face Pulls'],
+      Legs: ['Squats', 'Deadlift', 'Lunges', 'Leg Press', 'Hamstring Curl']
+    };
+
+    const pplSelect = document.getElementById('pplSelect');
+    const exerciseSelect = document.getElementById('exerciseSelect');
+    const durationInput = document.getElementById('durationInput');
+    const addBtn = document.getElementById('addBtn');
+    const progressList = document.getElementById('progressList');
+    const weeklyMedalDiv = document.getElementById('weeklyMedal');
+
+    let progress = [];
+    const meals = [];
+
+    pplSelect.addEventListener('change', () => {
+      const category = pplSelect.value;
+      exerciseSelect.innerHTML = '<option value="" disabled selected>Select Exercise</option>';
+      if (exercisesByCategory[category]) {
+        exercisesByCategory[category].forEach(ex => {
+          const option = document.createElement('option');
+          option.value = ex;
+          option.textContent = ex;
+          exerciseSelect.appendChild(option);
+        });
+      }
+    });
+
+    function getWeekNumber(d) {
+      d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function renderProgress() {
+      if (progress.length === 0) {
+        progressList.innerHTML = '<p class="no-progress">No progress logged yet.</p>';
+        weeklyMedalDiv.innerHTML = '';
+        return;
+      }
+      progressList.innerHTML = '';
+      progress.forEach(entry => {
+        const minutesMatch = entry.duration.match(/(\d+)/);
+        const minutes = minutesMatch ? parseInt(minutesMatch[1], 10) : 0;
+        const colorClass = minutes >= 30 ? 'green' : 'red';
+
+        const card = document.createElement('div');
+        card.className = `progress-card ${colorClass}`;
+        card.innerHTML = `
+          <p class="date">${entry.date}</p>
+          <p><strong>Category:</strong> ${entry.category}</p>
+          <p><strong>Exercise:</strong> ${entry.exercise}</p>
+          <p><strong>Duration:</strong> ${entry.duration}</p>
+          <p><strong>Sets & Reps:</strong> 5 sets × 12 reps</p>
+        `;
+        progressList.appendChild(card);
+      });
+      checkWeeklyMedal();
+    }
+
+    function checkWeeklyMedal() {
+      const today = new Date();
+      const currentWeek = getWeekNumber(today);
+      const currentYear = today.getFullYear();
+
+      const thisWeekEntries = progress.filter(p => {
+        const d = new Date(p.date);
+        return getWeekNumber(d) === currentWeek && d.getFullYear() === currentYear;
+      });
+
+      const categoriesDone = new Set(thisWeekEntries.map(p => p.category));
+
+      if (categoriesDone.size === 3) {
+        weeklyMedalDiv.innerHTML = `
+          <div class="medal">
+            🏅 Weekly Winner! All PPL workouts completed!
+          </div>
+        `;
+      } else {
+        weeklyMedalDiv.innerHTML = '';
+      }
+    }
+
+    addBtn.addEventListener('click', () => {
+      const category = pplSelect.value;
+      const exercise = exerciseSelect.value;
+      const duration = durationInput.value.trim();
+
+      if (!category || !exercise || duration === '') {
+        alert('Please complete all workout fields.');
+        return;
+      }
+
+      progress.push({
+        category,
+        exercise,
+        duration,
+        date: new Date().toISOString().split('T')[0]
+      });
+
+      pplSelect.value = '';
+      exerciseSelect.innerHTML = '<option value="" disabled selected>Select Exercise</option>';
+      durationInput.value = '';
+
+      renderProgress();
+    });
+
+    function addMeal() {
+      const type = document.getElementById('mealType').value;
+      const food = document.getElementById('foodName').value.trim();
+      const cal = +document.getElementById('calories').value;
+      const pro = +document.getElementById('protein').value;
+      const carb = +document.getElementById('carbs').value;
+      const fat = +document.getElementById('fats').value;
+
+      if (!food || isNaN(cal) || isNaN(pro) || isNaN(carb) || isNaN(fat)) {
+        alert('Please fill in all meal fields.');
+        return;
+      }
+
+      meals.push({ type, food, cal, pro, carb, fat });
+      renderMeals();
+
+      document.getElementById('foodName').value = '';
+      document.getElementById('calories').value = '';
+      document.getElementById('protein').value = '';
+      document.getElementById('carbs').value = '';
+      document.getElementById('fats').value = '';
+    }
+
+    function renderMeals() {
+      const mealLog = document.getElementById('mealLog');
+      const macroSum = meals.reduce((sum, m) => ({
+        cal: sum.cal + m.cal,
+        pro: sum.pro + m.pro,
+        carb: sum.carb + m.carb,
+        fat: sum.fat + m.fat
+      }), { cal: 0, pro: 0, carb: 0, fat: 0 });
+
+      mealLog.innerHTML = meals.map(m =>
+        `<div class="progress-card">
+          <p><strong>${m.type}</strong> - ${m.food}</p>
+          <p>${m.cal} kcal | ${m.pro}g P | ${m.carb}g C | ${m.fat}g F</p>
+        </div>`
+      ).join('');
+
+      document.getElementById('macroSummary').innerHTML =
+        `<div class="progress-card"><strong>Total:</strong>
+          ${macroSum.cal} kcal | ${macroSum.pro}g P | ${macroSum.carb}g C | ${macroSum.fat}g F
+        </div>`;
+    }
+
+    function scanFood() {
+      alert('📷 Food scanner feature coming soon! (Use camera or barcode scan)');
+    }
+
+    function showWorkout() {
+      document.getElementById('workoutSection').style.display = 'block';
+      document.getElementById('mealSection').style.display = 'none';
+    }
+
+    function showMeals() {
+      document.getElementById('workoutSection').style.display = 'none';
+      document.getElementById('mealSection').style.display = 'block';
+    }
+
+    // Initialize
+    renderProgress();
+  </script>
+</body>
+</html>
